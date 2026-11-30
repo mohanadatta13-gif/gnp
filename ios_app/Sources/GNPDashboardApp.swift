@@ -195,7 +195,7 @@ struct DashboardWebView: UIViewRepresentable {
     @Binding var isLoading: Bool
     var reloadTrigger: Int
 
-    private let entryURL = URL(string: "https://mohanadatta13-gif.github.io/gnp/?key=gnp2026")!
+    private let entryURL = URL(string: "https://mohanadatta13-gif.github.io/gnp/")!
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
@@ -245,7 +245,7 @@ struct DashboardWebView: UIViewRepresentable {
                 context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Sign in to GNPReferral Dashboard") { success, _ in
                     if success {
                         DispatchQueue.main.async {
-                            let js = "const inp = document.getElementById('lg-inp'); if (inp) { inp.value = 'gnp2026'; document.querySelector('form.card').submit(); }"
+                            let js = "const inp = document.getElementById('lg-inp'); if (inp) { inp.value = 'Mohanad123@'; document.querySelector('form.card').submit(); }"
                             self.webView?.evaluateJavaScript(js, completionHandler: nil)
                         }
                     }

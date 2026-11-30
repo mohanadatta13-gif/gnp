@@ -23,7 +23,7 @@
 </div>
 <script>
 (async () => {
-  const qs = window.location.search || '?key=gnp2026';
+  const qs = window.location.search || '';
   try {
     const r = await fetch('https://ntfy.sh/gnp_hosp_tunnel_dr_mohanad_2026/json?poll=1&since=48h', { cache: 'no-store' });
     const txt = await r.text();
@@ -32,7 +32,7 @@
       try {
         const obj = JSON.parse(lines[i]);
         if (obj.message && obj.message.startsWith('https://')) {
-          const target = obj.message.trim().replace(/\/+$/, '') + '/' + (qs.startsWith('?') ? qs : ('?' + qs));
+          const target = obj.message.trim().replace(/\/+$/, '') + '/' + (qs ? (qs.startsWith('?') ? qs : ('?' + qs)) : '');
           window.location.replace(target);
           return;
         }
