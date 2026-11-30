@@ -1,13 +1,81 @@
 import SwiftUI
 import WebKit
+import UserNotifications
 
 @main
-struct GNPDashboardApp: App {
+struct GNPReferralApp: App {
+    init() {
+        NotificationManager.shared.startMonitoring()
+    }
+
     var body: some Scene {
         WindowGroup {
             DashboardContainerView()
                 .preferredColorScheme(.dark)
         }
+    }
+}
+
+final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = NotificationManager()
+    private var timer: Timer?
+    private var lastEventId: String = UserDefaults.standard.string(forKey: "gnp_last_ntfy_id") ?? ""
+
+    func startMonitoring() {
+        let center = UNUserNotificationCenter.current()
+        center.delegate = self
+        center.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
+
+        DispatchQueue.main.async {
+            self.pollNtfy()
+            self.timer = Timer.scheduledTimer(withTimeInterval: 8.0, repeats: true) { _ in
+                self.pollNtfy()
+            }
+        }
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
+
+    private func pollNtfy() {
+        guard let url = URL(string: "https://ntfy.sh/gnp_referral_alerts_dr_mohanad_2026/json?poll=1&since=15m") else { return }
+        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 7)
+        req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+        URLSession.shared.dataTask(with: req) { data, _, _ in
+            guard let data = data, let text = String(data: data, encoding: .utf8) else { return }
+            let lines = text.split(separator: "\n")
+            for line in lines {
+                guard let lineData = line.data(using: .utf8),
+                      let obj = try? JSONSerialization.jsonObject(with: lineData) as? [String: Any],
+                      let evId = obj["id"] as? String,
+                      let eventType = obj["event"] as? String,
+                      eventType == "message" else { continue }
+                if self.lastEventId.isEmpty {
+                    self.lastEventId = evId
+                    UserDefaults.standard.set(evId, forKey: "gnp_last_ntfy_id")
+                    continue
+                }
+                if evId != self.lastEventId {
+                    self.lastEventId = evId
+                    UserDefaults.standard.set(evId, forKey: "gnp_last_ntfy_id")
+                    let title = (obj["title"] as? String) ?? "GNPReferral • Case Alert"
+                    let message = (obj["message"] as? String) ?? "New referral activity on GNP Dashboard"
+                    self.fireLocalNotification(title: title, body: message)
+                }
+            }
+        }.resume()
+    }
+
+    private func fireLocalNotification(title: String, body: String) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        let req = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(req, withCompletionHandler: nil)
     }
 }
 
@@ -18,17 +86,17 @@ struct DashboardContainerView: View {
     var body: some View {
         ZStack {
             Color(red: 11/255, green: 17/255, blue: 32/255)
-                .ignoresSafeArea()
+                .ignoresSafeArea(.all)
 
             DashboardWebView(isLoading: $isLoading, reloadTrigger: reloadTrigger)
-                .ignoresSafeArea(.container, edges: .bottom)
+                .ignoresSafeArea(.all)
 
             if isLoading {
                 VStack(spacing: 14) {
                     ProgressView()
                         .progressViewStyle(CircularProgressViewStyle(tint: Color(red: 6/255, green: 182/255, blue: 212/255)))
                         .scaleEffect(1.4)
-                    Text("Connecting to GNP Hospital Dashboard...")
+                    Text("Connecting to GNPReferral...")
                         .font(.system(size: 15, weight: .bold))
                         .foregroundColor(.white)
                     Text("Live Referral Hub • Dr. Mohanad Atta")
@@ -41,6 +109,7 @@ struct DashboardContainerView: View {
                 .shadow(radius: 20)
             }
         }
+        .ignoresSafeArea(.all)
     }
 }
 
@@ -66,6 +135,7 @@ struct DashboardWebView: UIViewRepresentable {
         webView.isOpaque = false
         webView.backgroundColor = UIColor(red: 11/255, green: 17/255, blue: 32/255, alpha: 1.0)
         webView.scrollView.backgroundColor = UIColor(red: 11/255, green: 17/255, blue: 32/255, alpha: 1.0)
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.allowsBackForwardNavigationGestures = true
 
         let refreshControl = UIRefreshControl()

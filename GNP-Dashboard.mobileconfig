@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -14,11 +14,11 @@
             <key>IsRemovable</key>
             <true/>
             <key>Label</key>
-            <string>GNP Referral</string>
+            <string>GNPReferral</string>
             <key>PayloadDescription</key>
             <string>GNP Hospital Referral Management Dashboard Web Clip</string>
             <key>PayloadDisplayName</key>
-            <string>GNP Referral Dashboard</string>
+            <string>GNPReferral</string>
             <key>PayloadIdentifier</key>
             <string>com.gnphospital.referral.webclip</string>
             <key>PayloadType</key>
@@ -36,7 +36,7 @@
     <key>PayloadDescription</key>
     <string>Installs the GNP Hospital Referral Management Dashboard full-screen app on your iPhone or iPad Home Screen.</string>
     <key>PayloadDisplayName</key>
-    <string>GNP Hospital Referral App</string>
+    <string>GNPReferral</string>
     <key>PayloadIdentifier</key>
     <string>com.gnphospital.referral.profile</string>
     <key>PayloadOrganization</key>
