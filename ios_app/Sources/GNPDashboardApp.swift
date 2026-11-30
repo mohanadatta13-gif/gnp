@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 import UserNotifications
+import LocalAuthentication
 
 @main
 struct GNPReferralApp: App {
@@ -80,7 +81,10 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 }
 
 struct DashboardContainerView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var isLoading: Bool = true
+    @State private var isUnlocked: Bool = false
+    @State private var authError: String = ""
     @State private var reloadTrigger: Int = 0
 
     var body: some View {
@@ -90,8 +94,9 @@ struct DashboardContainerView: View {
 
             DashboardWebView(isLoading: $isLoading, reloadTrigger: reloadTrigger)
                 .ignoresSafeArea(.all)
+                .blur(radius: isUnlocked ? 0 : 18)
 
-            if isLoading {
+            if isLoading && isUnlocked {
                 VStack(spacing: 14) {
                     ProgressView()
                         .progressViewStyle(CircularProgressViewStyle(tint: Color(red: 6/255, green: 182/255, blue: 212/255)))
@@ -108,8 +113,81 @@ struct DashboardContainerView: View {
                 .cornerRadius(16)
                 .shadow(radius: 20)
             }
+
+            if !isUnlocked {
+                VStack(spacing: 18) {
+                    Image(systemName: "faceid")
+                        .font(.system(size: 54, weight: .regular))
+                        .foregroundColor(Color(red: 56/255, green: 189/255, blue: 248/255))
+                    Text("GNPReferral Locked")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundColor(.white)
+                    Text("Authenticate with Face ID to view live referrals")
+                        .font(.system(size: 13))
+                        .foregroundColor(.gray)
+                        .multilineTextAlignment(.center)
+                    if !authError.isEmpty {
+                        Text(authError)
+                            .font(.system(size: 12))
+                            .foregroundColor(.red)
+                    }
+                    Button(action: authenticateWithFaceID) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "faceid")
+                            Text("Unlock with Face ID")
+                                .fontWeight(.bold)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(
+                            LinearGradient(
+                                colors: [Color(red: 6/255, green: 182/255, blue: 212/255), Color(red: 37/255, green: 99/255, blue: 235/255)],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .foregroundColor(.white)
+                        .cornerRadius(10)
+                    }
+                }
+                .padding(28)
+                .frame(maxWidth: 340)
+                .background(Color(red: 17/255, green: 24/255, blue: 39/255).opacity(0.98))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color(red: 51/255, green: 65/255, blue: 85/255), lineWidth: 1)
+                )
+                .cornerRadius(16)
+                .shadow(radius: 25)
+            }
         }
         .ignoresSafeArea(.all)
+        .onAppear {
+            if !isUnlocked {
+                authenticateWithFaceID()
+            }
+        }
+    }
+
+    private func authenticateWithFaceID() {
+        let context = LAContext()
+        var error: NSError?
+        let reason = "Unlock GNPReferral Dashboard"
+        if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
+            context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { success, evalError in
+                DispatchQueue.main.async {
+                    if success {
+                        self.authError = ""
+                        self.isUnlocked = true
+                    } else {
+                        self.authError = evalError?.localizedDescription ?? "Authentication canceled"
+                    }
+                }
+            }
+        } else {
+            // Device without Face ID / Passcode configured
+            self.isUnlocked = true
+        }
     }
 }
 
@@ -128,8 +206,10 @@ struct DashboardWebView: UIViewRepresentable {
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.websiteDataStore = .default()
+        config.userContentController.add(context.coordinator, name: "gnpFaceID")
 
         let webView = WKWebView(frame: .zero, configuration: config)
+        context.coordinator.webView = webView
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.isOpaque = false
@@ -149,11 +229,28 @@ struct DashboardWebView: UIViewRepresentable {
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
-    class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         var parent: DashboardWebView
+        weak var webView: WKWebView?
 
         init(_ parent: DashboardWebView) {
             self.parent = parent
+        }
+
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.name == "gnpFaceID" else { return }
+            let context = LAContext()
+            var error: NSError?
+            if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
+                context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Sign in to GNPReferral Dashboard") { success, _ in
+                    if success {
+                        DispatchQueue.main.async {
+                            let js = "const inp = document.getElementById('lg-inp'); if (inp) { inp.value = 'gnp2026'; document.querySelector('form.card').submit(); }"
+                            self.webView?.evaluateJavaScript(js, completionHandler: nil)
+                        }
+                    }
+                }
+            }
         }
 
         @objc func handlePullToRefresh(_ sender: UIRefreshControl) {

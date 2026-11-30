@@ -16,9 +16,10 @@ targets:
       properties:
         CFBundleDisplayName: GNPReferral
         CFBundleName: GNPReferral
-        CFBundleShortVersionString: "3.2.0"
-        CFBundleVersion: "320"
+        CFBundleShortVersionString: "3.3.0"
+        CFBundleVersion: "330"
         LSRequiresIPhoneOS: true
+        NSFaceIDUsageDescription: "Unlock GNPReferral Dashboard with Face ID"
         UILaunchStoryboardName: LaunchScreen
         UILaunchScreen:
           UIColorName: ""
