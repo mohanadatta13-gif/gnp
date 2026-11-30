@@ -13,16 +13,42 @@ targets:
       - path: Assets.xcassets
     info:
       path: Info.plist
+      properties:
+        CFBundleDisplayName: GNPReferral
+        CFBundleName: GNPReferral
+        CFBundleShortVersionString: "3.2.0"
+        CFBundleVersion: "320"
+        LSRequiresIPhoneOS: true
+        UILaunchStoryboardName: LaunchScreen
+        UILaunchScreen:
+          UIColorName: ""
+        UIRequiresFullScreen: true
+        UIViewControllerBasedStatusBarAppearance: false
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gnphospital.gnpreferral
         PRODUCT_NAME: GNPReferral
-        MARKETING_VERSION: 3.1.0
-        CURRENT_PROJECT_VERSION: 310
+        MARKETING_VERSION: 3.2.0
+        CURRENT_PROJECT_VERSION: 320
         SWIFT_VERSION: 5.0
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        INFOPLIST_KEY_UILaunchStoryboardName: LaunchScreen
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Info.plist
         CODE_SIGN_IDENTITY: ""
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGNING_ALLOWED: NO
