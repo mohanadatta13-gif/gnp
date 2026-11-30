@@ -1,0 +1,84 @@
+name: Build GNP Dashboard iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios_app/**"
+      - ".github/workflows/build-ipa.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate AppIcon.appiconset from icon_1024.png
+        working-directory: ios_app
+        run: |
+          mkdir -p Assets.xcassets/AppIcon.appiconset
+          cp icon_1024.png Assets.xcassets/AppIcon.appiconset/icon_1024.png
+          sips -z 180 180 icon_1024.png --out Assets.xcassets/AppIcon.appiconset/icon_180.png
+          sips -z 167 167 icon_1024.png --out Assets.xcassets/AppIcon.appiconset/icon_167.png
+          sips -z 152 152 icon_1024.png --out Assets.xcassets/AppIcon.appiconset/icon_152.png
+          sips -z 120 120 icon_1024.png --out Assets.xcassets/AppIcon.appiconset/icon_120.png
+          cat << 'EOF' > Assets.xcassets/AppIcon.appiconset/Contents.json
+          {
+            "images": [
+              {"size": "60x60", "idiom": "iphone", "filename": "icon_120.png", "scale": "2x"},
+              {"size": "60x60", "idiom": "iphone", "filename": "icon_180.png", "scale": "3x"},
+              {"size": "76x76", "idiom": "ipad", "filename": "icon_152.png", "scale": "2x"},
+              {"size": "83.5x83.5", "idiom": "ipad", "filename": "icon_167.png", "scale": "2x"},
+              {"size": "1024x1024", "idiom": "ios-marketing", "filename": "icon_1024.png", "scale": "1x"}
+            ],
+            "info": {"version": 1, "author": "xcode"}
+          }
+          EOF
+
+      - name: Generate Xcode Project with XcodeGen
+        working-directory: ios_app
+        run: |
+          if ! command -v xcodegen &> /dev/null; then
+            brew install xcodegen
+          fi
+          xcodegen generate
+
+      - name: Build unsigned iOS .app and package GNP-Dashboard.ipa
+        working-directory: ios_app
+        run: |
+          xcodebuild clean build \
+            -project GNPDashboard.xcodeproj \
+            -scheme GNPDashboard \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/GNPDashboard.app Payload/
+          # Ad-hoc pseudo-sign with ldid/codesign so TrollStore / AltStore / Sideloadly accept it cleanly
+          codesign --force --deep --sign - Payload/GNPDashboard.app || true
+          zip -r9 ../GNP-Dashboard.ipa Payload
+
+      - name: Upload GNP-Dashboard.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GNP-Dashboard-iOS-IPA
+          path: GNP-Dashboard.ipa
+
+      - name: Publish Release with GNP-Dashboard.ipa
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v3.0-ios"
+          gh release delete "$TAG" --yes || true
+          git push --delete origin "$TAG" || true
+          gh release create "$TAG" GNP-Dashboard.ipa \
+            --title "GNP Hospital Referral Dashboard iOS App (.ipa)" \
+            --notes "Compiled native iOS IPA package for GNP Hospital Referral Management Dashboard (Dr. Mohanad Atta). Install using Sideloadly, AltStore, Feather, or TrollStore."

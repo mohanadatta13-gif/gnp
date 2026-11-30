@@ -2,8 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>GNP Hospital • Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="GNP Referral" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<title>GNP Hospital ? Dashboard</title>
 <style>
   body { background:#0b1120; color:#f8fafc; font-family:system-ui,sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; text-align:center; }
   .box { background:#111827; border:1px solid #334155; border-radius:14px; padding:28px 34px; box-shadow:0 20px 40px rgba(0,0,0,0.45); max-width:340px; }
@@ -35,7 +39,7 @@
       } catch (_) {}
     }
   } catch (e) {}
-  document.getElementById('st').textContent = 'Could not reach tunnel — verify bot is running.';
+  document.getElementById('st').textContent = 'Could not reach tunnel ? verify bot is running.';
 })();
 </script>
 </body>
