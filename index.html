@@ -22,24 +22,10 @@
   <div id="st" style="font-size:12px;color:#94a3b8;">Redirecting automatically...</div>
 </div>
 <script>
-(async () => {
+(() => {
   const qs = window.location.search || '';
-  try {
-    const r = await fetch('https://ntfy.sh/gnp_hosp_tunnel_dr_mohanad_2026/json?poll=1&since=48h', { cache: 'no-store' });
-    const txt = await r.text();
-    const lines = txt.trim().split('\n').filter(Boolean);
-    for (let i = lines.length - 1; i >= 0; i--) {
-      try {
-        const obj = JSON.parse(lines[i]);
-        if (obj.message && obj.message.startsWith('https://')) {
-          const target = obj.message.trim().replace(/\/+$/, '') + '/' + (qs ? (qs.startsWith('?') ? qs : ('?' + qs)) : '');
-          window.location.replace(target);
-          return;
-        }
-      } catch (_) {}
-    }
-  } catch (e) {}
-  document.getElementById('st').textContent = 'Could not reach tunnel ? verify bot is running.';
+  const target = 'https://vmi3808270.tail935d77.ts.net/' + (qs ? (qs.startsWith('?') ? qs : ('?' + qs)) : '');
+  window.location.replace(target);
 })();
 </script>
 </body>

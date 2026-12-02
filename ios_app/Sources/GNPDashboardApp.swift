@@ -195,7 +195,7 @@ struct DashboardWebView: UIViewRepresentable {
     @Binding var isLoading: Bool
     var reloadTrigger: Int
 
-    private let entryURL = URL(string: "https://mohanadatta13-gif.github.io/gnp/")!
+    private let entryURL = URL(string: "https://vmi3808270.tail935d77.ts.net/")!
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
