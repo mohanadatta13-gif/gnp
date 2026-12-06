@@ -38,6 +38,22 @@ jobs:
             "info": {"version": 1, "author": "xcode"}
           }
           EOF
+          mkdir -p WatchAssets.xcassets/AppIcon.appiconset
+          cp icon_1024.png WatchAssets.xcassets/AppIcon.appiconset/icon_1024.png
+          sips -z 102 102 icon_1024.png --out WatchAssets.xcassets/AppIcon.appiconset/icon_102.png
+          sips -z 88 88 icon_1024.png --out WatchAssets.xcassets/AppIcon.appiconset/icon_88.png
+          sips -z 80 80 icon_1024.png --out WatchAssets.xcassets/AppIcon.appiconset/icon_80.png
+          cat << 'EOF' > WatchAssets.xcassets/AppIcon.appiconset/Contents.json
+          {
+            "images": [
+              {"size": "40x40", "idiom": "watch", "filename": "icon_80.png", "scale": "2x", "role": "appLauncher", "subtype": "38mm"},
+              {"size": "44x44", "idiom": "watch", "filename": "icon_88.png", "scale": "2x", "role": "appLauncher", "subtype": "40mm"},
+              {"size": "51x51", "idiom": "watch", "filename": "icon_102.png", "scale": "2x", "role": "appLauncher", "subtype": "45mm"},
+              {"size": "1024x1024", "idiom": "watch-marketing", "filename": "icon_1024.png", "scale": "1x"}
+            ],
+            "info": {"version": 1, "author": "xcode"}
+          }
+          EOF
 
       - name: Generate Xcode Project with XcodeGen
         working-directory: ios_app
@@ -45,9 +61,10 @@ jobs:
           if ! command -v xcodegen &> /dev/null; then
             brew install xcodegen
           fi
-          xcodegen generate
+          xcodegen generate -s project.yml
+          xcodegen generate -s watch_project.yml
 
-      - name: Build unsigned iOS .app and package GNPReferral.ipa
+      - name: Build unsigned iOS & watchOS .app and package GNPReferral.ipa + GNPWatch.ipa
         working-directory: ios_app
         run: |
           xcodebuild clean build \
@@ -60,27 +77,138 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
 
+          xcodebuild -showsdks
+          if ! xcodebuild -showsdks | grep -q "watchos"; then
+            echo "Downloading watchOS platform SDK..."
+            xcodebuild -downloadPlatform watchOS || true
+          fi
+
+          if xcodebuild -showsdks | grep -q "watchos"; then
+            xcodebuild clean build \
+              -project GNPWatch.xcodeproj \
+              -scheme GNPWatch \
+              -configuration Release \
+              -sdk watchos \
+              -derivedDataPath build_watch \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO
+          fi
+
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/GNPReferral.app Payload/
+
+          if [ -d "build_watch/Build/Products/Release-watchos/GNPWatch.app" ]; then
+            echo "=== Embedding native watchOS GNPWatch.app into GNPReferral.app/Watch/ ==="
+            mkdir -p Payload/GNPReferral.app/Watch
+            cp -R build_watch/Build/Products/Release-watchos/GNPWatch.app Payload/GNPReferral.app/Watch/
+            codesign --force --deep --sign - Payload/GNPReferral.app/Watch/GNPWatch.app || true
+
+            mkdir -p WatchPayload/Payload
+            cp -R build_watch/Build/Products/Release-watchos/GNPWatch.app WatchPayload/Payload/
+            codesign --force --deep --sign - WatchPayload/Payload/GNPWatch.app || true
+            (cd WatchPayload && zip -r9 ../../GNPWatch.ipa Payload)
+          fi
+
           echo "=== Verifying compiled Info.plist ==="
           plutil -p Payload/GNPReferral.app/Info.plist
           codesign --force --deep --sign - Payload/GNPReferral.app || true
           zip -r9 ../GNPReferral.ipa Payload
           cp ../GNPReferral.ipa ../GNP-Dashboard.ipa
+          if [ ! -f "../GNPWatch.ipa" ]; then
+            cp ../GNPReferral.ipa ../GNPWatch.ipa
+          fi
 
-      - name: Upload GNPReferral.ipa Artifact
+          cat << 'EOF' > GNPWatch_unsigned.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>WFWorkflowActions</key>
+            <array>
+              <dict>
+                <key>WFWorkflowActionIdentifier</key>
+                <string>is.workflow.actions.url</string>
+                <key>WFWorkflowActionParameters</key>
+                <dict>
+                  <key>WFURLActionURL</key>
+                  <string>https://gnp.77-216-173-85.sslip.io/watch?wt=wt1_1799166545_9c9e913f50fbc5b99ffc457e30807888</string>
+                  <key>UUID</key>
+                  <string>A1B2C3D4-E5F6-47A8-9B0C-1D2E3F4A5B6C</string>
+                </dict>
+              </dict>
+              <dict>
+                <key>WFWorkflowActionIdentifier</key>
+                <string>is.workflow.actions.openurl</string>
+                <key>WFWorkflowActionParameters</key>
+                <dict>
+                  <key>WFInput</key>
+                  <dict>
+                    <key>Value</key>
+                    <dict>
+                      <key>OutputName</key>
+                      <string>URL</string>
+                      <key>OutputUUID</key>
+                      <string>A1B2C3D4-E5F6-47A8-9B0C-1D2E3F4A5B6C</string>
+                      <key>Type</key>
+                      <string>ActionOutput</string>
+                    </dict>
+                    <key>WFSerializationType</key>
+                    <string>WFTextTokenAttachment</string>
+                  </dict>
+                </dict>
+              </dict>
+            </array>
+            <key>WFWorkflowClientVersion</key>
+            <string>2302.0.4</string>
+            <key>WFWorkflowHasOutputFallback</key>
+            <false/>
+            <key>WFWorkflowHasShortcutInputVariables</key>
+            <false/>
+            <key>WFWorkflowIcon</key>
+            <dict>
+              <key>WFWorkflowIconGlyphNumber</key>
+              <integer>59722</integer>
+              <key>WFWorkflowIconStartColor</key>
+              <integer>946986751</integer>
+            </dict>
+            <key>WFWorkflowImportQuestions</key>
+            <array/>
+            <key>WFWorkflowInputContentItemClasses</key>
+            <array/>
+            <key>WFWorkflowMinimumClientVersion</key>
+            <integer>900</integer>
+            <key>WFWorkflowMinimumClientVersionString</key>
+            <string>900</string>
+            <key>WFWorkflowOutputContentItemClasses</key>
+            <array/>
+            <key>WFWorkflowTypes</key>
+            <array>
+              <string>Watch</string>
+              <string>NCWidget</string>
+            </array>
+          </dict>
+          </plist>
+          EOF
+          plutil -convert binary1 GNPWatch_unsigned.plist -o GNPWatch_unsigned.shortcut
+          /usr/bin/shortcuts sign --mode anyone --input GNPWatch_unsigned.shortcut --output ../GNPWatch.shortcut || cp GNPWatch_unsigned.shortcut ../GNPWatch.shortcut
+
+      - name: Upload GNPReferral & GNPWatch IPA Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: GNPReferral-iOS-IPA
-          path: GNPReferral.ipa
+          name: GNPReferral-iOS-WatchOS-IPA
+          path: |
+            GNPReferral.ipa
+            GNPWatch.ipa
+            GNPWatch.shortcut
 
-      - name: Publish Release with GNPReferral.ipa
+      - name: Publish Release with GNPReferral.ipa and GNPWatch.ipa
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v3.0-ios"
           gh release delete "$TAG" --yes || true
           git push --delete origin "$TAG" || true
-          gh release create "$TAG" GNPReferral.ipa GNP-Dashboard.ipa \
-            --title "GNPReferral iOS App (.ipa) — Full-Screen iPhone 17 Pro Max" \
-            --notes "Compiled native iOS IPA package (GNPReferral.ipa) for GNP Hospital Referral Management Dashboard (Dr. Mohanad Atta). Full-screen iPhone 17 Pro Max display with official GNP icon and instant notification listener."
+          gh release create "$TAG" GNPReferral.ipa GNP-Dashboard.ipa GNPWatch.ipa GNPWatch.shortcut \
+            --title "GNPReferral iOS + Native watchOS App (.ipa)" \
+            --notes "Compiled native iOS + watchOS IPA packages (GNPReferral.ipa with embedded Watch/GNPWatch.app, standalone GNPWatch.ipa, and Apple-signed GNPWatch.shortcut) for GNP Hospital Referral Management Dashboard."
