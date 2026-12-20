@@ -12,6 +12,7 @@ struct GNPReferralApp: App {
     var body: some Scene {
         WindowGroup {
             DashboardContainerView()
+                .preferredColorScheme(.light)
         }
     }
 }
@@ -94,26 +95,6 @@ struct DashboardContainerView: View {
             DashboardWebView(isLoading: $isLoading, reloadTrigger: reloadTrigger)
                 .ignoresSafeArea(.all)
                 .blur(radius: isUnlocked ? 0 : 18)
-
-            if isLoading && isUnlocked {
-                VStack(spacing: 12) {
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle(tint: Color(red: 0/255, green: 114/255, blue: 206/255)))
-                        .scaleEffect(1.3)
-                    Text("GNP Referral Management System")
-                        .font(.system(size: 14.5, weight: .bold))
-                        .foregroundColor(Color(red: 11/255, green: 37/255, blue: 69/255))
-                }
-                .padding(.vertical, 20)
-                .padding(.horizontal, 24)
-                .background(Color.white)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14)
-                        .stroke(Color(red: 203/255, green: 213/255, blue: 225/255), lineWidth: 1.5)
-                )
-                .cornerRadius(14)
-                .shadow(color: Color.black.opacity(0.10), radius: 16, x: 0, y: 6)
-            }
 
             if !isUnlocked {
                 VStack(spacing: 18) {
