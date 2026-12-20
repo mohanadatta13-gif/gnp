@@ -3,30 +3,33 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#00529b" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="GNPReferral" />
+<link rel="preconnect" href="https://gnp.77-216-173-85.sslip.io" crossorigin />
+<link rel="dns-prefetch" href="https://gnp.77-216-173-85.sslip.io" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-<title>GNP Hospital • Dashboard</title>
+<title>GNP Referral Management System</title>
+<script>
+(function() {
+  var qs = window.location.search || '';
+  var target = 'https://gnp.77-216-173-85.sslip.io/' + (qs ? (qs.charAt(0) === '?' ? qs : ('?' + qs)) : '');
+  window.location.replace(target);
+})();
+</script>
+<meta http-equiv="refresh" content="0;url=https://gnp.77-216-173-85.sslip.io/" />
 <style>
-  body { background:#0b1120; color:#f8fafc; font-family:system-ui,sans-serif; display:flex; align-items:center; justify-content:center; min-height:100dvh; margin:0; text-align:center; }
-  .box { background:#111827; border:1px solid #334155; border-radius:14px; padding:28px 34px; box-shadow:0 20px 40px rgba(0,0,0,0.45); max-width:340px; }
-  .spin { width:36px; height:36px; border:3px solid #334155; border-top-color:#06b6d4; border-radius:50%; animation:sp 0.8s linear infinite; margin:0 auto 14px; }
+  html, body { background:#eef2f6; color:#0f172a; font-family:'Segoe UI',system-ui,-apple-system,sans-serif; display:flex; align-items:center; justify-content:center; min-height:100dvh; margin:0; text-align:center; }
+  .box { background:#ffffff; border:1.5px solid #cbd5e1; border-top:4px solid #00529b; border-radius:14px; padding:22px 28px; box-shadow:0 5px 0 #00529b, 0 14px 30px rgba(15,23,42,0.12); max-width:320px; }
+  .spin { width:28px; height:28px; border:3px solid #cbd5e1; border-top-color:#0072ce; border-radius:50%; animation:sp 0.65s linear infinite; margin:0 auto 10px; }
   @keyframes sp { to { transform:rotate(360deg); } }
 </style>
 </head>
 <body>
 <div class="box">
   <div class="spin"></div>
-  <div style="font-weight:700;font-size:16px;margin-bottom:6px;">Connecting to GNP Hospital Dashboard...</div>
-  <div id="st" style="font-size:12px;color:#94a3b8;">Redirecting automatically...</div>
+  <div style="font-weight:800;font-size:15px;color:#0b2545;">GNP Referral Management System</div>
 </div>
-<script>
-(() => {
-  const qs = window.location.search || '';
-  const target = 'https://gnp.77-216-173-85.sslip.io/' + (qs ? (qs.startsWith('?') ? qs : ('?' + qs)) : '');
-  window.location.replace(target);
-})();
-</script>
 </body>
 </html>

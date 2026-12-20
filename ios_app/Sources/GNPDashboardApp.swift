@@ -12,7 +12,6 @@ struct GNPReferralApp: App {
     var body: some Scene {
         WindowGroup {
             DashboardContainerView()
-                .preferredColorScheme(.dark)
         }
     }
 }
@@ -89,7 +88,7 @@ struct DashboardContainerView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 11/255, green: 17/255, blue: 32/255)
+            Color(red: 238/255, green: 242/255, blue: 246/255)
                 .ignoresSafeArea(.all)
 
             DashboardWebView(isLoading: $isLoading, reloadTrigger: reloadTrigger)
@@ -97,38 +96,40 @@ struct DashboardContainerView: View {
                 .blur(radius: isUnlocked ? 0 : 18)
 
             if isLoading && isUnlocked {
-                VStack(spacing: 14) {
+                VStack(spacing: 12) {
                     ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle(tint: Color(red: 6/255, green: 182/255, blue: 212/255)))
-                        .scaleEffect(1.4)
-                    Text("Connecting to GNPReferral...")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundColor(.white)
-                    Text("Live Referral Hub • Dr. Mohanad Atta")
-                        .font(.system(size: 12))
-                        .foregroundColor(.gray)
+                        .progressViewStyle(CircularProgressViewStyle(tint: Color(red: 0/255, green: 114/255, blue: 206/255)))
+                        .scaleEffect(1.3)
+                    Text("GNP Referral Management System")
+                        .font(.system(size: 14.5, weight: .bold))
+                        .foregroundColor(Color(red: 11/255, green: 37/255, blue: 69/255))
                 }
-                .padding(28)
-                .background(Color(red: 17/255, green: 24/255, blue: 39/255).opacity(0.95))
-                .cornerRadius(16)
-                .shadow(radius: 20)
+                .padding(.vertical, 20)
+                .padding(.horizontal, 24)
+                .background(Color.white)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14)
+                        .stroke(Color(red: 203/255, green: 213/255, blue: 225/255), lineWidth: 1.5)
+                )
+                .cornerRadius(14)
+                .shadow(color: Color.black.opacity(0.10), radius: 16, x: 0, y: 6)
             }
 
             if !isUnlocked {
                 VStack(spacing: 18) {
                     Image(systemName: "faceid")
-                        .font(.system(size: 54, weight: .regular))
-                        .foregroundColor(Color(red: 56/255, green: 189/255, blue: 248/255))
+                        .font(.system(size: 52, weight: .regular))
+                        .foregroundColor(Color(red: 0/255, green: 82/255, blue: 155/255))
                     Text("GNPReferral Locked")
                         .font(.system(size: 20, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(Color(red: 11/255, green: 37/255, blue: 69/255))
                     Text("Authenticate with Face ID to view live referrals")
                         .font(.system(size: 13))
-                        .foregroundColor(.gray)
+                        .foregroundColor(Color(red: 71/255, green: 85/255, blue: 105/255))
                         .multilineTextAlignment(.center)
                     if !authError.isEmpty {
                         Text(authError)
-                            .font(.system(size: 12))
+                            .font(.system(size: 12, weight: .semibold))
                             .foregroundColor(.red)
                     }
                     Button(action: authenticateWithFaceID) {
@@ -141,9 +142,9 @@ struct DashboardContainerView: View {
                         .padding(.vertical, 13)
                         .background(
                             LinearGradient(
-                                colors: [Color(red: 6/255, green: 182/255, blue: 212/255), Color(red: 37/255, green: 99/255, blue: 235/255)],
-                                startPoint: .leading,
-                                endPoint: .trailing
+                                colors: [Color(red: 0/255, green: 114/255, blue: 206/255), Color(red: 0/255, green: 82/255, blue: 155/255)],
+                                startPoint: .top,
+                                endPoint: .bottom
                             )
                         )
                         .foregroundColor(.white)
@@ -152,13 +153,13 @@ struct DashboardContainerView: View {
                 }
                 .padding(28)
                 .frame(maxWidth: 340)
-                .background(Color(red: 17/255, green: 24/255, blue: 39/255).opacity(0.98))
+                .background(Color.white)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color(red: 51/255, green: 65/255, blue: 85/255), lineWidth: 1)
+                        .stroke(Color(red: 203/255, green: 213/255, blue: 225/255), lineWidth: 1.5)
                 )
                 .cornerRadius(16)
-                .shadow(radius: 25)
+                .shadow(color: Color.black.opacity(0.14), radius: 22, x: 0, y: 8)
             }
         }
         .ignoresSafeArea(.all)
@@ -212,18 +213,22 @@ struct DashboardWebView: UIViewRepresentable {
         context.coordinator.webView = webView
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
-        webView.isOpaque = false
-        webView.backgroundColor = UIColor(red: 11/255, green: 17/255, blue: 32/255, alpha: 1.0)
-        webView.scrollView.backgroundColor = UIColor(red: 11/255, green: 17/255, blue: 32/255, alpha: 1.0)
+        let clinicalBg = UIColor(red: 238/255, green: 242/255, blue: 246/255, alpha: 1.0)
+        webView.isOpaque = true
+        webView.backgroundColor = clinicalBg
+        webView.scrollView.backgroundColor = clinicalBg
+        if #available(iOS 15.0, *) {
+            webView.underPageBackgroundColor = clinicalBg
+        }
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.allowsBackForwardNavigationGestures = true
 
         let refreshControl = UIRefreshControl()
-        refreshControl.tintColor = UIColor(red: 56/255, green: 189/255, blue: 248/255, alpha: 1.0)
+        refreshControl.tintColor = UIColor(red: 0/255, green: 114/255, blue: 206/255, alpha: 1.0)
         refreshControl.addTarget(context.coordinator, action: #selector(Coordinator.handlePullToRefresh(_:)), for: .valueChanged)
         webView.scrollView.refreshControl = refreshControl
 
-        webView.load(URLRequest(url: entryURL, cachePolicy: .reloadIgnoringLocalCacheData))
+        webView.load(URLRequest(url: entryURL, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 20))
         return webView
     }
 
@@ -266,15 +271,15 @@ struct DashboardWebView: UIViewRepresentable {
             }
         }
 
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+            DispatchQueue.main.async {
+                self.parent.isLoading = false
+            }
+        }
+
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            if let host = webView.url?.host, !host.contains("github.io") {
-                DispatchQueue.main.async {
-                    self.parent.isLoading = false
-                }
-            } else {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-                    self.parent.isLoading = false
-                }
+            DispatchQueue.main.async {
+                self.parent.isLoading = false
             }
         }
 

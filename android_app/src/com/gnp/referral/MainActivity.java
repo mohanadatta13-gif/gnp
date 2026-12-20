@@ -66,18 +66,19 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
             window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(Color.parseColor("#0B1120"));
-            window.setNavigationBarColor(Color.parseColor("#0B1120"));
+            window.setStatusBarColor(Color.parseColor("#003A70"));
+            window.setNavigationBarColor(Color.parseColor("#EEF2F6"));
         }
 
         setupNotificationChannel();
         requestNotificationPermissionIfNeeded();
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#0B1120"));
+        root.setBackgroundColor(Color.parseColor("#EEF2F6"));
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#0B1120"));
+        webView.setBackgroundColor(Color.parseColor("#EEF2F6"));
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         configureWebView();
 
         progressBar = new ProgressBar(this);
@@ -133,6 +134,12 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageCommitVisible(WebView view, String url) {
+                super.onPageCommitVisible(view, url);
+                progressBar.setVisibility(View.GONE);
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 progressBar.setVisibility(View.GONE);
@@ -166,6 +173,14 @@ public class MainActivity extends Activity {
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                super.onProgressChanged(view, newProgress);
+                if (newProgress >= 45) {
+                    progressBar.setVisibility(View.GONE);
+                }
+            }
+
             @Override
             public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
                 if (MainActivity.this.filePathCallback != null) {
