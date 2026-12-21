@@ -6,6 +6,9 @@ import LocalAuthentication
 @main
 struct GNPReferralApp: App {
     init() {
+        let clinicalBg = UIColor(red: 238/255, green: 242/255, blue: 246/255, alpha: 1.0)
+        UIWindow.appearance().backgroundColor = clinicalBg
+        UIScrollView.appearance().backgroundColor = clinicalBg
         NotificationManager.shared.startMonitoring()
     }
 
@@ -94,7 +97,23 @@ struct DashboardContainerView: View {
 
             DashboardWebView(isLoading: $isLoading, reloadTrigger: reloadTrigger)
                 .ignoresSafeArea(.all)
+                .opacity(isLoading ? 0.0 : 1.0)
+                .animation(.easeOut(duration: 0.18), value: isLoading)
                 .blur(radius: isUnlocked ? 0 : 18)
+
+            if isLoading && isUnlocked {
+                VStack(spacing: 14) {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: Color(red: 0/255, green: 114/255, blue: 206/255)))
+                        .scaleEffect(1.25)
+                    Text("GNP Referral Management System")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(Color(red: 15/255, green: 35/255, blue: 66/255))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(red: 238/255, green: 242/255, blue: 246/255))
+                .ignoresSafeArea(.all)
+            }
 
             if !isUnlocked {
                 VStack(spacing: 18) {
@@ -189,13 +208,16 @@ struct DashboardWebView: UIViewRepresentable {
         config.mediaTypesRequiringUserActionForPlayback = []
         config.websiteDataStore = .default()
         config.userContentController.add(context.coordinator, name: "gnpFaceID")
+        let bootLightJs = "try { if (document.documentElement && (!document.documentElement.getAttribute('data-theme') || document.documentElement.getAttribute('data-theme') === 'gnp_clinical')) { document.documentElement.style.backgroundColor = '#eef2f6'; } } catch(_e) {}"
+        let bootScript = WKUserScript(source: bootLightJs, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        config.userContentController.addUserScript(bootScript)
 
         let webView = WKWebView(frame: .zero, configuration: config)
         context.coordinator.webView = webView
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         let clinicalBg = UIColor(red: 238/255, green: 242/255, blue: 246/255, alpha: 1.0)
-        webView.isOpaque = true
+        webView.isOpaque = false
         webView.backgroundColor = clinicalBg
         webView.scrollView.backgroundColor = clinicalBg
         if #available(iOS 15.0, *) {
@@ -253,7 +275,7 @@ struct DashboardWebView: UIViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-            DispatchQueue.main.async {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                 self.parent.isLoading = false
             }
         }

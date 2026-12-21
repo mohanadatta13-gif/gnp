@@ -16,10 +16,11 @@ targets:
       properties:
         CFBundleDisplayName: GNPReferral
         CFBundleName: GNPReferral
-        CFBundleShortVersionString: "3.4.0"
-        CFBundleVersion: "340"
+        CFBundleShortVersionString: "3.5.0"
+        CFBundleVersion: "350"
         LSRequiresIPhoneOS: true
         NSFaceIDUsageDescription: "Unlock GNPReferral Dashboard with Face ID"
+        UILaunchStoryboardName: "LaunchScreen"
         UILaunchScreen:
           UIColorName: "LaunchBackgroundColor"
         UIUserInterfaceStyle: Light
@@ -43,8 +44,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gnphospital.gnpreferral
         PRODUCT_NAME: GNPReferral
-        MARKETING_VERSION: 3.4.0
-        CURRENT_PROJECT_VERSION: 340
+        MARKETING_VERSION: 3.5.0
+        CURRENT_PROJECT_VERSION: 350
         SWIFT_VERSION: 5.0
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
