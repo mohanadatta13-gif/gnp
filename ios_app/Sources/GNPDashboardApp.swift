@@ -3,8 +3,18 @@ import WebKit
 import UserNotifications
 import LocalAuthentication
 
+final class AppOrientationDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            return .portrait
+        }
+        return .all
+    }
+}
+
 @main
 struct GNPReferralApp: App {
+    @UIApplicationDelegateAdaptor(AppOrientationDelegate.self) private var appDelegate
     init() {
         let clinicalBg = UIColor(red: 238/255, green: 242/255, blue: 246/255, alpha: 1.0)
         UIWindow.appearance().backgroundColor = clinicalBg
